@@ -1,0 +1,58 @@
+.ngsild-view {
+  border: 1px solid #d7dee8;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.ngsild-view__header,
+.ngsild-view__body {
+  padding: 16px;
+}
+
+.ngsild-view__header {
+  border-bottom: 1px solid #e8edf3;
+}
+
+.ngsild-view__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.ngsild-view__meta dt {
+  margin: 0 0 4px;
+  color: #5c6b7a;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.ngsild-view__meta dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.ngsild-view__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.ngsild-view__response {
+  margin: 0;
+  padding: 16px;
+  background: #0f1720;
+  border-radius: 6px;
+  color: #e6edf3;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ngsild-view__hint {
+  color: #5c6b7a;
+  margin: 0;
+}

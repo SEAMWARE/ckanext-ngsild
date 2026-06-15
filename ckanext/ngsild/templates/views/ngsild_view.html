@@ -1,0 +1,53 @@
+{% asset 'ngsild/ngsild-css' %}
+{% asset 'ngsild/ngsild-js' %}
+
+{% set query = ngsild_query %}
+{% set response_id = 'ngsild-response-' ~ resource_view.id %}
+
+<section class="ngsild-view">
+  <div class="ngsild-view__header">
+    <dl class="ngsild-view__meta">
+      <div>
+        <dt>{{ _('Broker endpoint') }}</dt>
+        <dd>{{ query.endpoint or _('Missing') }}</dd>
+      </div>
+      <div>
+        <dt>{{ _('HTTP status') }}</dt>
+        <dd>{{ query.status_code or _('Not executed') }}</dd>
+      </div>
+      <div>
+        <dt>{{ _('Entity type') }}</dt>
+        <dd>{{ query.params.get('type') or _('Not set') }}</dd>
+      </div>
+      <div>
+        <dt>{{ _('Tenant') }}</dt>
+        <dd>{{ query.headers.get('NGSILD-Tenant') or _('Default') }}</dd>
+      </div>
+    </dl>
+
+    {% if query.query_url %}
+      <p class="ngsild-view__hint">
+        <strong>{{ _('Query URL') }}:</strong>
+        <a href="{{ query.query_url }}" rel="noreferrer" target="_blank">{{ query.query_url }}</a>
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="ngsild-view__body">
+    {% if query.error %}
+      <div class="alert alert-danger">{{ query.error }}</div>
+    {% endif %}
+
+    {% if query.response_pretty %}
+      <div class="ngsild-view__toolbar">
+        <button class="btn btn-default btn-sm" type="button" data-ngsild-copy-target="{{ response_id }}">
+          <i class="fa fa-copy"></i> {{ _('Copy response') }}
+        </button>
+      </div>
+
+      <pre class="ngsild-view__response" id="{{ response_id }}">{{ query.response_pretty }}</pre>
+    {% elif not query.error %}
+      <p class="ngsild-view__hint">{{ _('The broker returned an empty response body.') }}</p>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,14 @@
+ngsild-js:
+  filter: rjsmin
+  output: ckanext-ngsild/%(version)s-ngsild.js
+  contents:
+    - script.js
+  extra:
+    preload:
+      - base/main
+
+ngsild-css:
+  filter: cssrewrite
+  output: ckanext-ngsild/%(version)s-ngsild.css
+  contents:
+    - style.css

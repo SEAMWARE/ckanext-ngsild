@@ -1,0 +1,6 @@
+include README.rst
+include LICENSE
+include requirements.txt
+recursive-include ckanext/ngsild *.html *.json *.js *.less *.css *.mo *.yml
+recursive-include ckanext/ngsild/migration *.ini *.py *.mako
+recursive-include ckanext/ngsild/public *.*

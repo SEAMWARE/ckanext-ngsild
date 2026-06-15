@@ -1,0 +1,11 @@
+<div class="alert alert-info">
+  {{ _('This view reads the NGSI-LD query directly from the resource metadata.') }}
+</div>
+
+<p>{{ _('Supported resource fields:') }}</p>
+<p>
+  {% for field in h.ngsild_supported_resource_keys() %}
+    <code>{{ field }}</code>{% if not loop.last %}, {% endif %}
+  {% endfor %}
+</p>
+<p>{{ _('TMForum-imported resource extras using tmf_* and tmf_char_* prefixes are also supported.') }}</p>
