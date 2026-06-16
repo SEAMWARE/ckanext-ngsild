@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import importlib
 import json
+import logging
 from typing import Any
 
 import requests
 
+
+log = logging.getLogger(__name__)
 
 NGSI_LD_CONTEXT_REL = "http://www.w3.org/ns/json-ld#context"
 DEFAULT_TIMEOUT = 10
@@ -114,6 +118,39 @@ def _positive_int(value: Any, default: int) -> int:
     return parsed if parsed > 0 else default
 
 
+def _get_oidc_authorization_header() -> str | None:
+    try:
+        oidc4vc = importlib.import_module("ckanext.oidc4vc")
+    except ImportError:
+        return None
+
+    get_current_token_info = getattr(oidc4vc, "get_current_token_info", None)
+    if not callable(get_current_token_info):
+        return None
+
+    try:
+        token_info = get_current_token_info()
+    except Exception:
+        log.exception("Failed to obtain current OIDC4VC access token for NGSI-LD query")
+        return None
+
+    if token_info is None:
+        return None
+
+    access_token = getattr(token_info, "access_token", None)
+    if not access_token and isinstance(token_info, dict):
+        access_token = token_info.get("access_token")
+
+    if not access_token:
+        return None
+
+    token_type = getattr(token_info, "token_type", None)
+    if token_type is None and isinstance(token_info, dict):
+        token_type = token_info.get("token_type")
+
+    return f"{token_type or 'Bearer'} {access_token}"
+
+
 def build_query(resource: dict[str, Any]) -> dict[str, Any]:
     metadata = _resource_metadata(resource)
     endpoint = metadata.get("download_url") or metadata.get("url")
@@ -133,6 +170,10 @@ def build_query(resource: dict[str, Any]) -> dict[str, Any]:
     tenant = _first_value(metadata, HEADER_ALIASES["tenant"])
     if tenant:
         headers["NGSILD-Tenant"] = str(tenant)
+
+    authorization = _get_oidc_authorization_header()
+    if authorization:
+        headers["Authorization"] = authorization
 
     timeout = _positive_int(_first_value(metadata, TIMEOUT_ALIASES), DEFAULT_TIMEOUT)
 

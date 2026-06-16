@@ -1,4 +1,5 @@
 import requests
+from types import SimpleNamespace
 
 from ckanext.ngsild import query
 
@@ -36,6 +37,30 @@ def test_build_query_reads_resource_extras_and_builds_headers():
     assert built["query_url"] == (
         "https://broker.example.com/ngsi-ld/v1/entities?type=AirQualityObserved&attrs=name%2Ctemperature&limit=50"
     )
+
+
+def test_build_query_includes_oidc_access_token_when_available(monkeypatch):
+    class FakeOidc4vcModule:
+        @staticmethod
+        def get_current_token_info():
+            return SimpleNamespace(access_token="token-123", token_type="Bearer")
+
+    monkeypatch.setattr(query.importlib, "import_module", lambda name: FakeOidc4vcModule())
+
+    built = query.build_query({"download_url": "https://broker.example.com/ngsi-ld/v1/entities"})
+
+    assert built["headers"]["Authorization"] == "Bearer token-123"
+
+
+def test_build_query_skips_oidc_token_when_plugin_not_available(monkeypatch):
+    def fake_import_module(name):
+        raise ImportError(name)
+
+    monkeypatch.setattr(query.importlib, "import_module", fake_import_module)
+
+    built = query.build_query({"download_url": "https://broker.example.com/ngsi-ld/v1/entities"})
+
+    assert "Authorization" not in built["headers"]
 
 
 def test_build_query_prefers_top_level_resource_fields():
@@ -79,6 +104,7 @@ def test_execute_query_returns_pretty_json(monkeypatch):
         return DummyResponse(payload={"id": "urn:ngsi-ld:AirQualityObserved:1", "type": "AirQualityObserved"})
 
     monkeypatch.setattr(query.requests, "get", fake_get)
+    monkeypatch.setattr(query, "_get_oidc_authorization_header", lambda: "Bearer token-123")
 
     result = query.execute_query(
         {
@@ -92,6 +118,7 @@ def test_execute_query_returns_pretty_json(monkeypatch):
     assert '"type": "AirQualityObserved"' in result["response_pretty"]
     assert captured["url"] == "https://broker.example.com/ngsi-ld/v1/entities"
     assert captured["params"] == {"type": "AirQualityObserved"}
+    assert captured["headers"]["Authorization"] == "Bearer token-123"
     assert captured["timeout"] == query.DEFAULT_TIMEOUT
 
 
